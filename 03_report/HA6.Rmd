@@ -1,0 +1,341 @@
+---
+title: "Home Assignment 5"
+author: "Roque Hauser"
+date: "`r Sys.Date()`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 1
+    number_sections: false
+header-includes:
+  - \usepackage{xcolor}
+  - \usepackage{hyperref}
+  - \hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+---
+
+\href{https://github.com/Roque-Casa/Asset-Pricing-Portfolio-Theory_Home_Assignments}{\underline{\textcolor{blue}{View RStudio Project on GitHub}}}
+
+```{r setup, include=FALSE}
+# Hide R code by default
+knitr::opts_chunk$set(echo = FALSE)
+
+# Find RStudio project root
+project_root <- rprojroot::find_rstudio_root_file()
+
+# Set working directory for R Markdown
+knitr::opts_knit$set(root.dir = project_root)
+
+# Path to R scripts
+script_path_cleaning <- file.path(
+  project_root,
+  "02_code",
+  "R",
+  "Cleaning_Chapter_7.R"
+)
+
+script_path <- file.path(
+  project_root,
+  "02_code",
+  "R",
+  "HA6.R"
+)
+
+# Load code sections for displaying them in the PDF
+knitr::read_chunk(script_path_cleaning)
+knitr::read_chunk(script_path)
+```
+
+```{r load-code, include=FALSE}
+# Execute both scripts from the project directory
+withr::with_dir(project_root, {
+  source(script_path_cleaning)
+  source(script_path)
+})
+```
+
+# Data Cleaning of Chapter_7_2020
+The Chapter_7_2020.xlsm file was first cleaned before using the data for the exercises.
+
+### R Code
+```{r exercise-10, eval=FALSE, echo=TRUE}
+```
+
+\newpage
+
+# Exercise 1
+
+### Question
+Let Ri,t+1 denote the simple return on asset i, Rf,t the risk-free return known at time t, and
+Mt+1 the stochastic discount factor (SDF). You are given... where Ct is consumption known at time t, U'(C) is marginal utility, and theta > 0 is a constant discount parameter. Assume the required moments exist and the denominators are nonzero.
+First, use these equations to show that ...
+Then show that the power utility function ... implies ...
+Show the intermediate steps in both derivations. Do not use AI for this question.
+
+### Answer
+For the first part, we subtract 1-rf,t from E[1 + Ri,t+1] because rf,t is known, we can handle this like a constant. Therefore, we can write E[Ri,t+1 - Rf,t]. Then we can do the other side and subtract (1 / E[Mt+1]) from (1-Cov(Ri,t+1 , Mt+1) / E[Mt+1]). 
+Because of the same denominator we have (-Cov(Ri,t+1 , Mt+1) / E[Mt+1]).
+We know that Mt+1 equals (theta * (U'(Ct+1) / U'(Ct)) and we know that (theta / U'(Ct)) is constant, therefore we can write (-Cov(Ri,t+1 , U'(Ct+1)) / E[U'(Ct+1)]) and I managed to prove this part.
+
+
+For the second part, I proved it like that:
+
+The power utility function U(C) = (C^1-y) / (1-y) implies risk aversion for y>0.
+If we differentiate the power utility function for C, we get U'(C) = C^-y.
+If we then use equation (6), which is (U'(CH) / U'(CL)) * (piH / piL) = qH / qL ans replace (U'(CH) / U'(CL)) with our C^-y, which is here CH^-y and CL^-y, we get to equation 8, if we also apply the quotient rule for exponents.
+
+If we now take equation (12) and use Mt+1 = ß * U'(Ct+1) / U'(Ct) ^-y and replace U'(Ct+1) / U'(Ct) again with our C^-y, which is here Ct+1^-y and Ct^-y, we get the equation for the stochastic discount factor as in the exercise (we need to replace ß with theta and use again the quotient rule for exponents).
+
+Therefore, the correct answer is **a. I managed to prove both parts.**.
+
+\newpage
+
+# Exercise 2
+
+### Question
+Variance ratios can be used to test the random-walk hypothesis pt = u + pt-1 + et, Cov(et,et-k) = 0 (k != 0), where pt is the asset’s log price, u is a constant drift, and et N(0,sigma2). Show that, under this hypothesis, the variance of the n-period continuously compounded return equals n times the one-period return variance; equivalently, the variance ratio equals one.
+
+### Answer
+We use continuously compounded returns, therefore we have rt = pt - pt-1.
+If we now take the randow-walk hypothesis pt = u + pt-1 + et, we get rt = u + et.
+Therefore, we get for a one-period return variance Var(rt) = Var(u + et) and u is constant, so Var(et) which is sigma^2.
+For the variance with multiple periods we have rn = n*u + et1 + et2 + ... etn.
+Therefore we get Var(n*u + et1 + et2 + ... etn), but because of nu is constant we can leave that out.
+Then we have Var(sum,n,i (eti)), with the equation from the exercise we can split this into sum,n,i (Var(eti)) + Cov.
+But Cov is = 0, as said in the exercise, we basically have sum,n,i (Var(eti)) which is same as n sigma^2 because eti is always sigma^2 and sum,n,i is n*.
+Therefore we proved that the variance of the n-period continuously compounded return equals n times
+the one-period return variance using the random walk hypothesis.
+
+Therefore, the correct answer is **a. I managed to prove this.**.
+
+\newpage
+
+
+# Exercise 3
+
+### Question
+Use monthly simple returns for the S&P 500 from January 2011 through December 2021.
+
+Calculate variance ratios VR(q) in R for q = 2, 3, ..., 12. Treat the supplied return series as levels and use its first differences as the innovations. Use overlapping observations, unbiased variance estimates, heteroskedasticity-robust standard errors, demeaned innovations to allow drift, and two-sided asymptotic normal probabilities.
+
+Report a table of results and explain your findings at the 5% significance level for each horizon.
+
+### Answer
+Monthly simple returns were calculated for the S&P 500 from January 2011 to December 2021. The return series was treated as levels, and its first differences were used as innovations.
+
+The variance ratios were calculated using overlapping observations, unbiased variance estimates and heteroskedasticity-robust standard errors.
+
+All estimated variance ratios are below 1, indicating negative serial correlation in the innovations.
+
+Furthermore, all p-values are below 0.05. Therefore, the random-walk hypothesis is rejected at the 5% significance level for every horizon from q = 2 to q = 12.
+
+Therefore, the correct answer is **a. The random-walk hypothesis is rejected at the 5% significance level.**
+
+```{r exercise-3-results, echo=FALSE}
+knitr::kable(
+  results_3,
+  digits = 5,
+  col.names = c(
+    "Horizon",
+    "Variance Ratio",
+    "Standard Error",
+    "Z-Statistic",
+    "p-value",
+    "Decision"
+  ),
+  caption = "Variance Ratio Test Results"
+)
+```
+
+### R Code
+
+```{r exercise-3, eval=FALSE, echo=TRUE}
+```
+
+\newpage
+
+# Exercise 4
+
+### Question
+Bonds A, B, and C have Macaulay durations of 5, 10, and 12 years. Construct three portfolios with a Macaulay duration of 9 years, using a different pair of bonds in each portfolio.
+
+Short selling is allowed. What is the sum of the weights of bond C across all three portfolios? Also discuss the solution if all three bonds could be used.
+
+Recall that portfolio Macaulay duration is the weighted average of the individual bond durations.
+
+### Answer
+The portfolio weights were calculated by solving linear systems, ensuring that the weights sum to 1 and that each portfolio has a Macaulay duration of 9 years.
+
+The sum of the weights of bond C is **`r round(sum_weight_C_4 * 100, 4)`%**.
+
+If all three bonds were used, infinitely many solutions would exist because there are three unknown weights but only two constraints.
+
+Therefore, the correct answer is **b. 0% < w(C) < 50%**.
+
+```{r exercise-4-results, echo=FALSE}
+knitr::kable(
+  results_4,
+  digits = 4,
+  col.names = c(
+    "Portfolio",
+    "Bond A (%)",
+    "Bond B (%)",
+    "Bond C (%)",
+    "Duration (Years)"
+  ),
+  caption = "Portfolio Weights and Macaulay Durations"
+)
+```
+
+### R Code
+
+```{r exercise-4, eval=FALSE, echo=TRUE}
+```
+
+\newpage
+
+
+# Exercise 5
+
+### Question
+Calculate the quarterly returns of the five-year Finnish government bullet bond using the observed yields and remaining maturities. Include the coupon payment in the final quarterly return.
+
+What is the arithmetic average of the four quarterly returns?
+
+### Answer
+The bond prices were calculated by discounting future cash flows using the observed yields and remaining maturities. The coupon payment of 1.45 was included in the final quarterly return.
+
+The arithmetic average quarterly return is **`r round(mean_return_5 * 100, 4)`%**.
+
+The negative average return is mainly driven by the increase in yields during the year.
+
+Therefore, the correct answer is **a. return < 0**.
+
+```{r exercise-5-results, echo=FALSE}
+knitr::kable(
+  results_5,
+  digits = 4,
+  col.names = c(
+    "Period",
+    "Yield (%)",
+    "Maturity (Years)",
+    "Bond Price",
+    "Coupon",
+    "Return (%)"
+  ),
+  caption = "Bond Prices and Quarterly Returns"
+)
+```
+
+### R Code
+
+```{r exercise-5, eval=FALSE, echo=TRUE}
+```
+
+\newpage
+
+
+# Exercise 6
+
+### Question
+Use duration and convexity to calculate approximate percentage price changes caused by the quarterly yield changes for the bond in Q5. Calculate duration and convexity at the beginning of each quarter.
+
+Compare these approximations with the results in Q5 and explain the differences. What is the arithmetic average approximate percentage price change?
+
+### Answer
+Duration and convexity were calculated at the beginning of each quarter using the corresponding yield and remaining maturity.
+
+The arithmetic average approximate price change is **`r round(mean_change_6 * 100, 4)`%**.
+
+The results differ from Exercise 5 because the approximation only considers yield changes, while the actual quarterly returns also account for the passage of time and the coupon payment. Additionally, duration and convexity provide an approximation rather than an exact price change.
+
+Therefore, the correct answer is **a. price change < 0**.
+
+```{r exercise-6-results, echo=FALSE}
+knitr::kable(
+  results_6,
+  digits = 3,
+  col.names = c(
+    "Quarter",
+    "Yield Change (pp)",
+    "Mac. Duration",
+    "Mod. Duration",
+    "Convexity",
+    "Approx. Change (%)",
+    "Actual Return (%)",
+    "Difference (pp)"
+  ),
+  caption = "Duration and Convexity Price Approximation"
+)
+```
+
+### R Code
+
+```{r exercise-6, eval=FALSE, echo=TRUE}
+```
+
+\newpage
+
+
+# Exercise 7
+
+### Question
+Bootstrap the spot-rate curve using the four risk-free government bullet bonds. What is the four-year annual effective spot rate?
+
+### Answer
+The discount factors were calculated using the cash flow matrix and market prices. Based on these factors, the annual effective spot rates were determined.
+
+The four-year spot rate is **`r round(spot_rate_4y_7 * 100, 4)`%**.
+
+Therefore, the correct answer is **b. 0.01 < rate < 0.02**.
+
+```{r exercise-7-results, echo=FALSE}
+knitr::kable(
+  results_7,
+  digits = 4,
+  col.names = c(
+    "Maturity (Years)",
+    "Coupon (%)",
+    "Price",
+    "Discount Factor",
+    "Spot Rate (%)"
+  ),
+  caption = "Bootstrapped Spot Rates"
+)
+```
+
+### R Code
+
+```{r exercise-7, eval=FALSE, echo=TRUE}
+```
+
+\newpage
+
+
+# Exercise 8
+
+### Question
+
+Estimate the GARCH-in-Mean model using monthly S&P 500 simple returns from January 2011 to December 2021. Assume conditionally normal errors and a GARCH(1,1) conditional variance process.
+
+What is the estimated value of lambda?
+
+### Answer
+
+The GARCH-in-Mean model was estimated using maximum likelihood estimation with the R function optim().
+
+The estimated lambda is **`r round(lambda_8, 5)`**, indicating a positive relationship between conditional variance and expected market returns.
+
+Therefore, the correct answer is **d. 0.50 < lambda**.
+
+```{r exercise-8-results, echo=FALSE}
+knitr::kable(
+  results_8,
+  digits = 6,
+  caption = "GARCH-in-Mean Parameter Estimates"
+)
+```
+
+### R Code
+
+```{r exercise-8, eval=FALSE, echo=TRUE}
+```
