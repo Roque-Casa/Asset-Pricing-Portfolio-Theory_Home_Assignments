@@ -53,6 +53,8 @@ withr::with_dir(project_root, {
 })
 ```
 
+\newpage
+
 # Data Cleaning of Chapter_7_2020
 The Chapter_7_2020.xlsm file was first cleaned before using the data for the exercises.
 
